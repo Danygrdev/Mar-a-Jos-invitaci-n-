@@ -3,558 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aventura Mágica para María José — Rincón del Mar</title>
+  <title>Aventura Mágica para María José</title>
   <style>
-    :root {
-      --cielo: #0ea5e9;
-      --mar: #0284c7;
-      --turquesa: #06b6d4;
-      --arena: #fde68a;
-      --arena-oscura: #d97706;
-      --dorado: #f59e0b;
-      --texto: #0f172a;
-      --blanco: #ffffff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef3c7 100%);
-      color: var(--texto);
+      background: linear-gradient(180deg, #dff4ff 0%, #f5f9ff 52%, #fff6d6 100%);
+      color: #1e293b;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 18px;
+      padding: 14px;
       overflow-x: hidden;
     }
-
     #confetti-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 100;
+      z-index: 90;
     }
-
     .app {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       position: relative;
       z-index: 10;
     }
-
-    .pantalla {
-      display: none;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      background: #fff;
+      border: 1.5px solid #bae6fd;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
+    }
+    .pill.qr {
+      background: #fef9c3;
+      border-color: #facc15;
+      color: #854d0e;
+      cursor: pointer;
+    }
+    .pantalla { display: none; }
+    .pantalla.activa { display: block; animation: pop 0.35s ease; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: #fff;
       border-radius: 28px;
-      padding: 32px 22px;
+      padding: 26px 20px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(2, 132, 199, 0.18);
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      animation: entrar 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+      border: 2px solid #e0f2fe;
     }
-
-    .pantalla.activa {
-      display: block;
+    .regalo-box {
+      width: 150px;
+      height: 150px;
+      margin: 18px auto 22px;
+      border-radius: 26px;
+      background: #fefce8;
+      border: 3px solid #fde047;
+      display: grid;
+      place-items: center;
+      font-size: 4.5rem;
+      box-shadow: 0 12px 24px rgba(250, 204, 21, 0.25);
     }
-
-    @keyframes entrar {
-      from { opacity: 0; transform: translateY(18px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    h1 { font-size: 2.05rem; line-height: 1.12; color: #7e22ce; font-weight: 900; margin-bottom: 10px; }
+    h1 span { color: #ec4899; display: block; }
+    .sub { font-size: 0.98rem; color: #475569; line-height: 1.45; margin-bottom: 18px; }
+    .btn-rosa {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #ec4899, #f97316);
+      box-shadow: 0 12px 24px rgba(236, 72, 153, 0.32);
+      cursor: pointer;
     }
-
-    .badge {
+    .paso-tag {
       display: inline-block;
+      background: #e0f2fe;
+      color: #0284c7;
+      font-weight: 800;
+      font-size: 0.8rem;
       padding: 6px 14px;
       border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2 { font-size: 1.55rem; color: #0369a1; line-height: 1.2; margin-bottom: 6px; font-weight: 900; }
+    .burbujas-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .burbuja-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(2, 132, 199, 0.16);
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+    .burbuja-btn[data-p="1"] { background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b); color: #78350f; }
+    .burbuja-btn[data-p="2"] { background: radial-gradient(circle at 30% 30%, #bae6fd, #38bdf8); color: #0c4a6e; }
+    .burbuja-btn[data-p="3"] { background: radial-gradient(circle at 30% 30%, #fbcfe8, #f472b6); color: #831843; }
+    .burbuja-btn.rota { transform: scale(0.86); opacity: 0.45; }
+    .burbuja-btn .ico { font-size: 1.9rem; line-height: 1; margin-bottom: 4px; }
+    .burbuja-btn .lbl { font-size: 0.82rem; }
+    .pistas-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; text-align: left; }
+    .pista-item {
+      display: none;
+      padding: 13px 15px;
+      border-radius: 18px;
+      font-size: 0.94rem;
+      line-height: 1.38;
+      font-weight: 600;
+      border-left: 5px solid;
+    }
+    .pista-item.visible { display: block; animation: pop 0.3s ease; }
+    .pista-item[data-p="1"] { background: #fef9c3; border-color: #eab308; color: #713f12; }
+    .pista-item[data-p="2"] { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+    .pista-item[data-p="3"] { background: #fce7f3; border-color: #ec4899; color: #831843; }
+    .btn-verde {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 15px 18px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #10b981, #059669);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.3);
+      cursor: pointer;
+    }
+    .btn-verde:disabled { opacity: 0.45; cursor: not-allowed; }
+    .raspa-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid #facc15;
+      box-shadow: 0 14px 30px rgba(202, 138, 4, 0.22);
+      touch-action: none;
+      margin: 12px 0 14px;
+    }
+    .tarjeta-premio {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #fffdf5 0%, #fef9c3 100%);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .vip {
+      background: #fef08a;
+      border: 1.5px solid #eab308;
+      color: #854d0e;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .titulo-destino {
+      font-size: 2.05rem;
+      font-weight: 900;
+      color: #0284c7;
+      line-height: 1.08;
+      margin: 6px 0;
+    }
+    .sub-destino { font-size: 0.96rem; font-weight: 700; color: #334155; margin-bottom: 12px; }
+    .msg-papa {
+      background: #fff;
+      border-radius: 18px;
+      padding: 13px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #334155;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .msg-papa strong { color: #e11d48; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .chip {
       background: #e0f2fe;
       color: #0369a1;
       font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .icono-grande {
-      font-size: 3.4rem;
-      margin-bottom: 12px;
-      display: inline-block;
-      animation: flotar 2.8s ease-in-out infinite;
-    }
-
-    @keyframes flotar {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    h1 {
-      font-size: 1.75rem;
-      line-height: 1.2;
-      color: #0c4a6e;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.4rem;
-      color: #0c4a6e;
-      margin-bottom: 8px;
-    }
-
-    p.sub {
-      font-size: 0.98rem;
-      line-height: 1.5;
-      color: #334155;
-      margin-bottom: 22px;
-    }
-
-    .btn {
-      width: 100%;
-      border: 0;
+      padding: 6px 10px;
       border-radius: 999px;
-      padding: 15px 20px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, var(--turquesa), var(--mar));
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3);
-      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn.secundario {
-      background: #f1f5f9;
-      color: #0f172a;
-      box-shadow: none;
-      border: 1px solid #cbd5e1;
-      margin-top: 10px;
-    }
-
-    .btn.dorado {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      box-shadow: 0 10px 22px rgba(217, 119, 6, 0.28);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Burbujas */
-    .burbujas-lista {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .burbuja {
-      position: relative;
-      border: 2px solid #7dd3fc;
-      background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(186, 230, 253, 0.8));
-      border-radius: 20px;
-      padding: 16px;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
-      text-align: center;
-    }
-
-    .burbuja:active {
-      transform: scale(0.97);
-    }
-
-    .burbuja .titulo-b {
-      font-weight: 700;
-      color: #0369a1;
-      font-size: 1.02rem;
-    }
-
-    .burbuja .pista-txt {
-      display: none;
-      font-size: 0.96rem;
-      line-height: 1.4;
-      color: #0f172a;
-      font-weight: 600;
-      margin-top: 4px;
-    }
-
-    .burbuja.abierta {
-      background: linear-gradient(135deg, #fef9c3, #fde68a);
-      border-color: #f59e0b;
-    }
-
-    .burbuja.abierta .titulo-b {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #b45309;
-    }
-
-    .burbuja.abierta .pista-txt {
-      display: block;
-      animation: entrar 0.3s ease;
-    }
-
-    /* Raspa y gana */
-    .raspa-contenedor {
-      position: relative;
-      width: 100%;
-      height: 290px;
-      border-radius: 22px;
-      overflow: hidden;
-      margin: 14px 0 18px;
-      box-shadow: inset 0 0 0 2px #f59e0b, 0 12px 30px rgba(15, 23, 42, 0.12);
-      user-select: none;
-      touch-action: none;
-    }
-
-    .premio-fondo {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(155deg, #0284c7 0%, #06b6d4 55%, #0e7490 100%);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .vip-tag {
-      background: #fbbf24;
-      color: #78350f;
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.09em;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-
-    .destino-final {
-      font-size: 1.95rem;
-      font-weight: 900;
-      line-height: 1.1;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-      margin-bottom: 6px;
-    }
-
-    .ubicacion {
-      font-size: 0.96rem;
-      opacity: 0.95;
-      margin-bottom: 12px;
-    }
-
-    .mensaje-final {
-      background: rgba(255, 255, 255, 0.18);
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-
     #raspa-canvas {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-      transition: opacity 0.55s ease;
-    }
-
-    #raspa-canvas.revelado {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .progreso-txt {
-      font-size: 0.85rem;
-      color: #64748b;
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="confetti-canvas"></canvas>
-
-  <main class="app">
-    <!-- PANTALLA 1: INICIO -->
-    <section class="pantalla activa" id="pantalla-inicio">
-      <div class="badge">Sorpresa especial</div>
-      <div class="icono-grande">🌊✨</div>
-      <h1>Aventura Mágica para María José</h1>
-      <p class="sub">
-        ¡Prepara tu sonrisa! Tienes 3 pistas mágicas y un tesoro escondido esperando por ti.
-      </p>
-      <button class="btn" id="btn-empezar" type="button">Abrir sorpresa</button>
-    </section>
-
-    <!-- PANTALLA 2: 3 BURBUJAS MÁGICAS -->
-    <section class="pantalla" id="pantalla-pistas">
-      <div class="badge">Paso 1 de 2</div>
-      <h2>Explota las 3 burbujas mágicas</h2>
-      <p class="sub">Toca cada burbuja para descubrir una pista del gran regalo.</p>
-
-      <div class="burbujas-lista">
-        <button class="burbuja" type="button" data-pista="1">
-          <div class="titulo-b">🫧 Toca la Burbuja 1</div>
-          <div class="pista-txt">Pista 1: Habrá sol brillante, brisa fresca y arena suavecita.</div>
-        </button>
-
-        <button class="burbuja" type="button" data-pista="2">
-          <div class="titulo-b">🫧 Toca la Burbuja 2</div>
-          <div class="pista-txt">Pista 2: Empaca tu traje de baño porque nos vamos al mar.</div>
-        </button>
-
-        <button class="burbuja" type="button" data-pista="3">
-          <div class="titulo-b">🫧 Toca la Burbuja 3</div>
-          <div class="pista-txt">Pista 3: ¡Es un viaje inolvidable para toda la familia!</div>
-        </button>
-      </div>
-
-      <button class="btn" id="btn-ir-raspar" type="button" disabled>
-        Descubrir mi destino ✨
-      </button>
-    </section>
-
-    <!-- PANTALLA 3: RASPA Y GANA -->
-    <section class="pantalla" id="pantalla-raspa">
-      <div class="badge">Paso 2 de 2</div>
-      <h2>¡Hora del gran secreto!</h2>
-      <p class="sub">Raspa la arena mágica con tu dedo para ver a dónde nos vamos.</p>
-
-      <div class="raspa-contenedor" id="raspa-box">
-        <div class="premio-fondo">
-          <div class="vip-tag">👑 VIAJERA VIP · 9 AÑOS</div>
-          <div class="destino-final">¡RINCÓN DEL MAR!</div>
-          <div class="ubicacion">Sucre, Caribe Colombiano 🏖️</div>
-          <div class="mensaje-final">
-            ¡Es un viaje inolvidable para toda la familia!
-          </div>
-        </div>
-        <canvas id="raspa-canvas"></canvas>
-      </div>
-
-      <div class="progreso-txt" id="progreso-txt">Raspa para revelar: 0%</div>
-
-      <button class="btn dorado" id="btn-confeti" type="button">🎉 ¡Más confeti!</button>
-      <button class="btn secundario" id="btn-reiniciar" type="button">↺ Repetir aventura</button>
-    </section>
-  </main>
-
-  <script>
-    // Navegación de pantallas
-    const pInicio = document.getElementById('pantalla-inicio');
-    const pPistas = document.getElementById('pantalla-pistas');
-    const pRaspa = document.getElementById('pantalla-raspa');
-
-    function mostrarPantalla(el) {
-      document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
-      el.classList.add('activa');
-    }
-
-    document.getElementById('btn-empezar').addEventListener('click', () => {
-      mostrarPantalla(pPistas);
-    });
-
-    // Lógica de burbujas
-    const burbujas = document.querySelectorAll('.burbuja');
-    const btnIrRaspar = document.getElementById('btn-ir-raspar');
-    let abiertas = 0;
-
-    burbujas.forEach(b => {
-      b.addEventListener('click', () => {
-        if (!b.classList.contains('abierta')) {
-          b.classList.add('abierta');
-          const num = b.dataset.pista;
-          b.querySelector('.titulo-b').textContent = `Pista ${num} descubierta ✨`;
-          abiertas++;
-          if (abiertas === burbujas.length) {
-            btnIrRaspar.disabled = false;
-            btnIrRaspar.classList.add('dorado');
-          }
-        }
-      });
-    });
-
-    btnIrRaspar.addEventListener('click', () => {
-      mostrarPantalla(pRaspa);
-      iniciarRaspa();
-    });
-
-    // Lógica de Raspa y Gana
-    const rCanvas = document.getElementById('raspa-canvas');
-    const rCtx = rCanvas.getContext('2d', { willReadFrequently: true });
-    const progresoTxt = document.getElementById('progreso-txt');
-    let raspando = false;
-    let yaRevelado = false;
-
-    function iniciarRaspa() {
-      const box = document.getElementById('raspa-box');
-      const rect = box.getBoundingClientRect();
-      rCanvas.width = rect.width;
-      rCanvas.height = rect.height;
-      rCanvas.classList.remove('revelado');
-      yaRevelado = false;
-      progresoTxt.textContent = 'Raspa para revelar: 0%';
-
-      rCtx.globalCompositeOperation = 'source-over';
-      const grad = rCtx.createLinearGradient(0, 0, rCanvas.width, rCanvas.height);
-      grad.addColorStop(0, '#fcd34d');
-      grad.addColorStop(0.5, '#f59e0b');
-      grad.addColorStop(1, '#d97706');
-      rCtx.fillStyle = grad;
-      rCtx.fillRect(0, 0, rCanvas.width, rCanvas.height);
-
-      // Puntitos de arena
-      for (let i = 0; i < 260; i++) {
-        rCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(146,64,14,0.22)';
-        rCtx.beginPath();
-        rCtx.arc(Math.random() * rCanvas.width, Math.random() * rCanvas.height, Math.random() * 2.5 + 0.5, 0, Math.PI * 2);
-        rCtx.fill();
-      }
-
-      // Texto guía
-      rCtx.fillStyle = '#78350f';
-      rCtx.font = 'bold 20px system-ui, sans-serif';
-      rCtx.textAlign = 'center';
-      rCtx.textBaseline = 'middle';
-      rCtx.fillText('✨ Raspa la arena mágica ✨', rCanvas.width / 2, rCanvas.height / 2 - 10);
-      rCtx.font = '600 15px system-ui, sans-serif';
-      rCtx.fillText('Desliza tu dedo aquí', rCanvas.width / 2, rCanvas.height / 2 + 18);
-    }
-
-    function obtenerPosicion(e) {
-      const rect = rCanvas.getBoundingClientRect();
-      const punto = e.touches ? e.touches[0] : e;
-      return {
-        x: punto.clientX - rect.left,
-        y: punto.clientY - rect.top
-      };
-    }
-
-    function raspar(e) {
-      if (!raspando || yaRevelado) return;
-      e.preventDefault();
-      const pos = obtenerPosicion(e);
-      rCtx.globalCompositeOperation = 'destination-out';
-      rCtx.beginPath();
-      rCtx.arc(pos.x, pos.y, 28, 0, Math.PI * 2);
-      rCtx.fill();
-      verificarProgreso();
-    }
-
-    function verificarProgreso() {
-      const data = rCtx.getImageData(0, 0, rCanvas.width, rCanvas.height).data;
-      let transparentes = 0;
-      const paso = 32;
-      let total = 0;
-      for (let i = 3; i < data.length; i += 4 * paso) {
-        total++;
-        if (data[i] === 0) transparentes++;
-      }
-      const pct = Math.min(100, Math.round((transparentes / total) * 100));
-      progresoTxt.textContent = `Raspa para revelar: ${pct}%`;
-
-      if (pct >= 42 && !yaRevelado) {
-        yaRevelado = true;
-        rCanvas.classList.add('revelado');
-        progresoTxt.textContent = '🎉 ¡Sorpresa descubierta! 🎉';
-        lanzarConfeti(140);
-      }
-    }
-
-    rCanvas.addEventListener('mousedown', e => { raspando = true; raspar(e); });
-    rCanvas.addEventListener('mousemove', raspar);
-    window.addEventListener('mouseup', () => { raspando = false; });
-
-    rCanvas.addEventListener('touchstart', e => { raspando = true; raspar(e); }, { passive: false });
-    rCanvas.addEventListener('touchmove', raspar, { passive: false });
-    window.addEventListener('touchend', () => { raspando = false; });
-
-    // Confeti
-    const cCanvas = document.getElementById('confetti-canvas');
-    const cCtx = cCanvas.getContext('2d');
-    let particulas = [];
-    let animandoConfeti = false;
-
-    function ajustarConfeti() {
-      cCanvas.width = window.innerWidth;
-      cCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', ajustarConfeti);
-    ajustarConfeti();
-
-    function lanzarConfeti(cantidad = 100) {
-      const colores = ['#0ea5e9', '#06b6d4', '#f59e0b', '#fbbf24', '#ec4899', '#10b981', '#ffffff'];
-      for (let i = 0; i < cantidad; i++) {
-        particulas.push({
-          x: Math.random() * cCanvas.width,
-          y: -20 - Math.random() * 120,
-          w: Math.random() * 8 + 5,
-          h: Math.random() * 5 + 4,
-          color: colores[Math.floor(Math.random() * colores.length)],
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: Math.random() * 4 + 2.5,
-          rot: Math.random() * 360,
-          vrot: (Math.random() - 0.5) * 10
-        });
-      }
-      if (!animandoConfeti) {
-        animandoConfeti = true;
-        animarConfeti();
-      }
-    }
-
-    function animarConfeti() {
-      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
-      particulas.forEach((p, idx) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vrot;
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rot * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        cCtx.restore();
-        if (p.y > cCanvas.height + 20) particulas.splice(idx, 1);
-      });
-      if (particulas.length > 0) {
-        requestAnimationFrame(animarConfeti);
-      } else {
-        animandoConfeti = false;
-      }
-    }
-
-    document.getElementById('btn-confeti').addEventListener('click', () => lanzarConfeti(120));
-
-    document.getElementById('btn-reiniciar').addEventListener('click', () => {
-      abiertas = 0;
-      burbujas.forEach(b => {
-        b.classList.remove('abierta');
-        b.querySelector('.titulo-b').textContent = `🫧 Toca la Burbuja ${b.dataset.pista}`;
-      });
-      btnIrRaspar.disabled = true;
-      btnIrRaspar.classList.remove('dorado');
-      mostrarPantalla(pInicio);
-    });
-  </script>
-</body>
-</html>
+      inset
