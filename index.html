@@ -57,4 +57,330 @@
       font-weight: 800; cursor: pointer; box-shadow: 0 10px 20px rgba(168, 85, 247, 0.18);
       transition: transform 0.2s ease, opacity 0.25s ease;
     }
-    .burbuja-
+    .burbuja-btn[data-p="1"] { background: radial-gradient(circle at 30% 25%, #fffbeb, #fde047 65%, #f59e0b); color: #78350f; }
+    .burbuja-btn[data-p="2"] { background: radial-gradient(circle at 30% 25%, #f0f9ff, #67e8f9 65%, #06b6d4); color: #0e7490; }
+    .burbuja-btn[data-p="3"] { background: radial-gradient(circle at 30% 25%, #fdf2f8, #f9a8d4 65%, #ec4899); color: #831843; }
+    .burbuja-btn.rota { transform: scale(0.86); opacity: 0.45; }
+    .burbuja-btn svg { width: 34px; height: 34px; margin-bottom: 4px; }
+    .burbuja-btn .lbl { font-size: 0.82rem; }
+    .pistas-stack { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .pista-item {
+      display: none; padding: 13px 15px; border-radius: 18px;
+      font-size: 0.94rem; line-height: 1.38; font-weight: 600; border-left: 5px solid;
+    }
+    .pista-item.visible { display: block; animation: pop 0.3s ease; }
+    .pista-item[data-p="1"] { background: #fef9c3; border-color: #eab308; color: #713f12; }
+    .pista-item[data-p="2"] { background: #cffafe; border-color: #06b6d4; color: #155e75; }
+    .pista-item[data-p="3"] { background: #fce7f3; border-color: #ec4899; color: #831843; }
+    .btn-verde {
+      display: block; width: 100%; border: 0; border-radius: 999px; padding: 15px 18px;
+      font-size: 1.02rem; font-weight: 800; color: #fff;
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      box-shadow: 0 10px 22px rgba(168, 85, 247, 0.3); cursor: pointer;
+    }
+    .btn-verde:disabled { opacity: 0.45; cursor: not-allowed; }
+    .raspa-wrap {
+      position: relative; width: 100%; height: 390px; border-radius: 24px;
+      overflow: hidden; border: 3px solid #facc15;
+      box-shadow: 0 14px 30px rgba(202, 138, 4, 0.22); touch-action: none;
+    }
+    .tarjeta-premio {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #fff5fa 0%, #e0f7ff 55%, #fef9c3 100%);
+      padding: 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .vip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fef08a; border: 1.5px solid #eab308; color: #854d0e;
+      font-size: 0.78rem; font-weight: 900; padding: 5px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .titulo-destino { font-size: 1.95rem; font-weight: 900; color: #0284c7; line-height: 1.08; margin: 6px 0; }
+    .sub-destino { font-size: 0.96rem; font-weight: 700; color: #7e22ce; margin-bottom: 10px; }
+    .msg-papa {
+      background: #fff; border-radius: 18px; padding: 12px; font-size: 0.9rem;
+      line-height: 1.42; color: #334155; margin-bottom: 10px; box-shadow: 0 6px 16px rgba(236, 72, 153, 0.12);
+    }
+    .msg-papa strong { color: #db2777; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .chip { background: #fff; border: 1.5px solid #f9a8d4; color: #9d174d; font-size: 0.76rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+    #raspa-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; transition: opacity 0.45s ease; }
+    #raspa-canvas.limpio { opacity: 0; pointer-events: none; }
+    .btn-dorado {
+      display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px;
+      font-size: 1rem; font-weight: 800; color: #78350f;
+      background: linear-gradient(90deg, #fde047, #fb7185); cursor: pointer;
+    }
+    .btn-repetir {
+      display: block; width: 100%; border: 1.5px solid #f9a8d4; border-radius: 999px; padding: 12px;
+      font-size: 0.95rem; font-weight: 700; color: #831843; background: #fff; cursor: pointer;
+    }
+    .modal-qr { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 120; align-items: center; justify-content: center; padding: 20px; }
+    .modal-qr.abierto { display: flex; }
+    .modal-box { background: #fff; border-radius: 24px; padding: 22px; max-width: 340px; width: 100%; text-align: center; }
+    .modal-box img { width: 200px; height: 200px; margin: 12px auto; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app">
+    <div class="topbar">
+      <div class="pill">Aventura Secreta</div>
+      <button class="pill qr" id="btn-qr" type="button">QR Papá</button>
+    </div>
+
+    <section class="pantalla activa" id="p1">
+      <div class="card">
+        <h1>¡Hola, <span>María José!</span></h1>
+        <p class="sub">Papá te dejó una sorpresa mágica... ¿Lista para descubrir tu regalo?</p>
+
+        <svg class="arte-regalo" viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="84" r="64" fill="#fdf2f8" />
+          <path d="M80 42 C60 18, 34 26, 44 44 C50 53, 70 50, 80 44 Z" fill="#f472b6" />
+          <path d="M80 42 C100 18, 126 26, 116 44 C110 53, 90 50, 80 44 Z" fill="#ec4899" />
+          <rect x="28" y="48" width="104" height="24" rx="10" fill="#fb7185" />
+          <rect x="36" y="70" width="88" height="68" rx="14" fill="#f43f5e" />
+          <rect x="72" y="48" width="16" height="90" fill="#fde047" />
+          <circle cx="80" cy="46" r="9" fill="#facc15" />
+          <polygon points="24,28 28,36 37,37 30,43 32,52 24,47 16,52 18,43 11,37 20,36" fill="#facc15" />
+          <polygon points="136,34 139,40 146,41 141,46 142,53 136,49 130,53 131,46 126,41 133,40" fill="#38bdf8" />
+        </svg>
+
+        <button class="btn-rosa" id="btn-abrir" type="button">¡Toca aquí para abrir la aventura!</button>
+      </div>
+    </section>
+
+    <section class="pantalla" id="p2">
+      <div class="card">
+        <div class="paso-tag">Paso 2 de 3 · Burbujas Mágicas</div>
+        <h2>¡Atrapa las 3 burbujas mágicas para encontrar las pistas!</h2>
+        <p class="sub" id="estado-burbujas">Te faltan 3 burbujas por reventar</p>
+
+        <div class="burbujas-row">
+          <button class="burbuja-btn" data-p="1" type="button">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="9" fill="#facc15" />
+              <path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <span class="lbl">Pista 1</span>
+          </button>
+          <button class="burbuja-btn" data-p="2" type="button">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M8 26c4-6 10-8 16-4s10 2 12-4v9c-4 5-10 5-14 2s-10-1-14 5Z" fill="#0284c7" />
+              <circle cx="30" cy="11" r="4" fill="#fef08a" />
+            </svg>
+            <span class="lbl">Pista 2</span>
+          </button>
+          <button class="burbuja-btn" data-p="3" type="button">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 33s-12-7.5-12-16a7 7 0 0 1 12-4.7A7 7 0 0 1 32 17c0 8.5-12 16-12 16Z" fill="#e11d48" />
+            </svg>
+            <span class="lbl">Pista 3</span>
+          </button>
+        </div>
+
+        <div class="pistas-stack">
+          <div class="pista-item" data-p="1"><strong>Pista 1:</strong> ¡Necesitarás tu vestido de baño favorito y mucho bloqueador!</div>
+          <div class="pista-item" data-p="2"><strong>Pista 2:</strong> Habrá arena suave, olas turquesas y atardeceres mágicos.</div>
+          <div class="pista-item" data-p="3"><strong>Pista 3:</strong> ¡Es un viaje inolvidable para toda la familia!</div>
+        </div>
+
+        <button class="btn-verde" id="btn-ver-destino" type="button" disabled>¡Ya tengo las pistas! Ver mi destino</button>
+      </div>
+    </section>
+
+    <section class="pantalla" id="p3">
+      <div class="card">
+        <div class="paso-tag">Paso Final · Arena Mágica</div>
+        <h2>¡Raspa la arena mágica con tu dedo para descubrir tu destino!</h2>
+
+        <div class="raspa-wrap" id="raspa-wrap">
+          <div class="tarjeta-premio">
+            <div class="vip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#eab308" aria-hidden="true"><path d="M3 18l-1-9 6 4 4-7 4 7 6-4-1 9H3z"/></svg>
+              VIAJERA VIP · 9 AÑOS
+            </div>
+            <svg width="86" height="54" viewBox="0 0 100 60" aria-hidden="true">
+              <path d="M10 48 Q50 32 90 48 L90 58 L10 58 Z" fill="#38bdf8" />
+              <path d="M52 44 Q54 22 66 12" stroke="#92400e" stroke-width="5" fill="none" stroke-linecap="round" />
+              <path d="M66 12 Q46 8 36 20 Q52 16 66 12 Z" fill="#22c55e" />
+              <path d="M66 12 Q84 8 92 22 Q76 16 66 12 Z" fill="#16a34a" />
+              <circle cx="24" cy="18" r="9" fill="#facc15" />
+            </svg>
+            <div class="titulo-destino">¡RINCÓN DEL MAR!</div>
+            <div class="sub-destino">Sucre, Caribe Colombiano</div>
+            <div class="msg-papa">
+              ¡Empaca tus gafas de sol y tu mejor sonrisa, <strong>María José</strong>! Nos vamos a vivir una aventura mágica frente al mar.<br />
+              <strong>Con todo mi amor, Papá</strong>
+            </div>
+            <div class="chips">
+              <span class="chip">Helados</span>
+              <span class="chip">Piscina y mar</span>
+              <span class="chip">Fotos divertidas</span>
+              <span class="chip">Buscar conchas</span>
+            </div>
+          </div>
+          <canvas id="raspa-canvas"></canvas>
+        </div>
+
+        <button class="btn-dorado" id="btn-confeti" type="button">¡Más confeti!</button>
+        <button class="btn-repetir" id="btn-repetir" type="button">Repetir aventura</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-qr" id="modal-qr">
+    <div class="modal-box">
+      <h3>QR de la invitación</h3>
+      <p class="sub" style="margin:6px 0 0;font-size:0.86rem;">Comparte este enlace para abrir la sorpresa.</p>
+      <img id="qr-img" alt="Código QR" />
+      <button class="btn-repetir" id="btn-cerrar-qr" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const p1 = document.getElementById('p1');
+    const p2 = document.getElementById('p2');
+    const p3 = document.getElementById('p3');
+    const ir = el => { [p1, p2, p3].forEach(s => s.classList.remove('activa')); el.classList.add('activa'); };
+    document.getElementById('btn-abrir').addEventListener('click', () => ir(p2));
+
+    const btns = document.querySelectorAll('.burbuja-btn');
+    const estadoB = document.getElementById('estado-burbujas');
+    const btnDestino = document.getElementById('btn-ver-destino');
+    const vistas = new Set();
+
+    btns.forEach(b => {
+      b.addEventListener('click', () => {
+        const num = b.dataset.p;
+        b.classList.add('rota');
+        document.querySelector(`.pista-item[data-p="${num}"]`).classList.add('visible');
+        vistas.add(num);
+        const faltan = 3 - vistas.size;
+        estadoB.textContent = faltan > 0
+          ? `¡Genial! Te ${faltan === 1 ? 'falta 1 burbuja' : `faltan ${faltan} burbujas`}`
+          : '¡Encontraste todas las pistas!';
+        if (vistas.size === 3) btnDestino.disabled = false;
+      });
+    });
+
+    btnDestino.addEventListener('click', () => { ir(p3); prepararArena(); });
+
+    const rCanvas = document.getElementById('raspa-canvas');
+    const rCtx = rCanvas.getContext('2d', { willReadFrequently: true });
+    let raspando = false, revelado = false;
+
+    function prepararArena() {
+      const box = document.getElementById('raspa-wrap');
+      const rect = box.getBoundingClientRect();
+      rCanvas.width = Math.max(240, Math.floor(rect.width));
+      rCanvas.height = Math.max(300, Math.floor(rect.height));
+      rCanvas.classList.remove('limpio');
+      revelado = false;
+
+      rCtx.globalCompositeOperation = 'source-over';
+      const g = rCtx.createLinearGradient(0, 0, rCanvas.width, rCanvas.height);
+      g.addColorStop(0, '#fde047');
+      g.addColorStop(0.55, '#fb7185');
+      g.addColorStop(1, '#f59e0b');
+      rCtx.fillStyle = g;
+      rCtx.fillRect(0, 0, rCanvas.width, rCanvas.height);
+
+      for (let i = 0; i < 320; i++) {
+        rCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(131,24,67,0.16)';
+        rCtx.beginPath();
+        rCtx.arc(Math.random() * rCanvas.width, Math.random() * rCanvas.height, Math.random() * 2.8 + 0.6, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+      rCtx.fillStyle = '#831843';
+      rCtx.textAlign = 'center';
+      rCtx.font = '900 28px system-ui, sans-serif';
+      rCtx.fillText('RASPA AQUÍ', rCanvas.width / 2, rCanvas.height / 2 - 8);
+      rCtx.font = '700 16px system-ui, sans-serif';
+      rCtx.fillText('Desliza tu dedito sobre la arena', rCanvas.width / 2, rCanvas.height / 2 + 28);
+    }
+
+    function xy(e) {
+      const rect = rCanvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+    }
+
+    function borrar(e) {
+      if (!raspando || revelado) return;
+      e.preventDefault();
+      const p = xy(e);
+      rCtx.globalCompositeOperation = 'destination-out';
+      rCtx.beginPath();
+      rCtx.arc(p.x, p.y, 34, 0, Math.PI * 2);
+      rCtx.fill();
+
+      const data = rCtx.getImageData(0, 0, rCanvas.width, rCanvas.height).data;
+      let clear = 0, total = 0;
+      for (let i = 3; i < data.length; i += 4 * 28) { total++; if (data[i] === 0) clear++; }
+      if (clear / total >= 0.38) {
+        revelado = true;
+        rCanvas.classList.add('limpio');
+        lanzarConfeti(150);
+      }
+    }
+
+    rCanvas.addEventListener('mousedown', e => { raspando = true; borrar(e); });
+    rCanvas.addEventListener('mousemove', borrar);
+    window.addEventListener('mouseup', () => raspando = false);
+    rCanvas.addEventListener('touchstart', e => { raspando = true; borrar(e); }, { passive: false });
+    rCanvas.addEventListener('touchmove', borrar, { passive: false });
+    window.addEventListener('touchend', () => raspando = false);
+
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let piezas = [], corriendo = false;
+    const resizeC = () => { cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight; };
+    window.addEventListener('resize', resizeC);
+    resizeC();
+
+    function lanzarConfeti(n = 110) {
+      const cols = ['#ec4899', '#f59e0b', '#0ea5e9', '#a855f7', '#fde047', '#fb7185'];
+      for (let i = 0; i < n; i++) {
+        piezas.push({
+          x: Math.random() * cCanvas.width, y: -20 - Math.random() * 140,
+          w: Math.random() * 9 + 5, h: Math.random() * 6 + 4,
+          c: cols[Math.floor(Math.random() * cols.length)],
+          vx: (Math.random() - 0.5) * 5, vy: Math.random() * 4 + 2.5,
+          r: Math.random() * 360, vr: (Math.random() - 0.5) * 11
+        });
+      }
+      if (!corriendo) { corriendo = true; animar(); }
+    }
+
+    function animar() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      piezas.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.r * Math.PI / 180);
+        cCtx.fillStyle = p.c; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cCtx.restore();
+        if (p.y > cCanvas.height + 24) piezas.splice(i, 1);
+      });
+      if (piezas.length) requestAnimationFrame(animar); else corriendo = false;
+    }
+
+    document.getElementById('btn-confeti').addEventListener('click', () => lanzarConfeti(120));
+    document.getElementById('btn-repetir').addEventListener('click', () => {
+      vistas.clear();
+      btns.forEach(b => b.classList.remove('rota'));
+      document.querySelectorAll('.pista-item').forEach(x => x.classList.remove('visible'));
+      estadoB.textContent = 'Te faltan 3 burbujas por reventar';
+      btnDestino.disabled = true;
+      ir(p1);
+    });
+
+    const modalQr = document.getElementById('modal-qr');
+    document.getElementById('btn-qr').addEventListener('click', () => {
+      const url = encodeURIComponent(window.location.href);
+      document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+      modalQr.classList.add('abierto');
+    });
+    document.getElementById('btn-cerrar-qr').addEventListener('click', () => modalQr.classList.remove('abierto'));
+  </script>
+</body>
+</html>
